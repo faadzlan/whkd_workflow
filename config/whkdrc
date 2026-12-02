@@ -1,7 +1,8 @@
 .shell powershell
 
 # reload configuration
-alt + o : taskkill /f /im whkd.exe && Start-Process whkd -WindowStyle hidden
+# (Windows PowerShell 5.1 has no && operator, so reuse the tested start_whkd.vbs.)
+alt + o : wscript.exe "C:\Users\faadz\.config\whkd\start_whkd.vbs"
 
 # Workspaces
 # Switch-Desktop alone leaves no window active (the VirtualDesktop module
