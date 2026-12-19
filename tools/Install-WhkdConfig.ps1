@@ -37,6 +37,10 @@ foreach ($t in $targets) {
         continue
     }
 
+    # The versioned copies were written on a machine whose profile is
+    # C:\Users\faadz; rewrite that to this machine's profile on deploy.
+    $t.Content = (Get-Content $t.Source -Raw).Replace('C:\Users\faadz', $env:USERPROFILE)
+
     $destDir = Split-Path -Parent $t.Dest
     if (-not (Test-Path $destDir)) {
         New-Item -ItemType Directory -Path $destDir -Force | Out-Null
@@ -44,7 +48,7 @@ foreach ($t in $targets) {
 
     if (Test-Path $t.Dest) {
         $existing = Get-Content $t.Dest -Raw -ErrorAction SilentlyContinue
-        $incoming = Get-Content $t.Source -Raw
+        $incoming = $t.Content
         if ($existing -eq $incoming) {
             Write-Host "Already up to date: $($t.Dest)" -ForegroundColor Gray
             continue
@@ -57,9 +61,9 @@ foreach ($t in $targets) {
     }
 
     if ($PSCmdlet.ShouldProcess($t.Dest, "Copy $($t.Source)")) {
-        Copy-Item $t.Source $t.Dest -Force
+        [System.IO.File]::WriteAllText($t.Dest, $t.Content, (New-Object System.Text.UTF8Encoding($false)))
         Write-Host "Deployed: $($t.Dest)" -ForegroundColor Green
     }
 }
 
-Write-Host "`nDone. whkd will not pick up whkdrc changes until it is restarted (alt + o)." -ForegroundColor Cyan
+Write-Host "`nDone. whkd will not pick up whkdrc changes until it is restarted (alt + o, or tools\Start-Whkd.ps1 -Restart)." -ForegroundColor Cyan
